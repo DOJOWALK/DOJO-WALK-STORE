@@ -6,6 +6,10 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   const requestId = crypto.randomUUID();
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (contentLength > 4096) {
+    return NextResponse.json({ error: { code: "REQUEST_TOO_LARGE", message: "The sign-in request is too large." }, requestId }, { status: 413 });
+  }
   if (!isSameOriginRequest(request)) {
     return NextResponse.json({ error: { code: "ORIGIN_NOT_ALLOWED", message: "The request origin is not allowed." }, requestId }, { status: 403 });
   }
