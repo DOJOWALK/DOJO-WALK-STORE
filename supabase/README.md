@@ -11,7 +11,7 @@ Apply migrations through the Supabase SQL migration workflow. Do not apply them 
 
 ## API schema configuration
 
-Expose the `catalog` schema for the public read adapter. Do not expose the `identity` schema through the Data API. The identity schema intentionally has no browser policies or browser grants.
+Expose the `catalog` schema for the public read adapter. Do not expose the `identity` schema through the Data API. The identity schema intentionally has no browser policies or browser grants. The migration adds a narrowly scoped `public.get_store_admin_membership(uuid)` RPC that is executable only by `service_role`; the server uses it to check current admin membership without exposing the identity schema.
 
 ## Admin identity security model
 
@@ -22,4 +22,4 @@ Expose the `catalog` schema for the public read adapter. Do not expose the `iden
 - Do not build admin write endpoints until token validation, membership lookup, CSRF/origin strategy for cookie sessions, rate limits and audit handling are implemented.
 - The first owner membership must be provisioned manually by a trusted operator after the corresponding Supabase Auth user exists. Never create the first owner from a public signup request.
 
-The service-role key is not configured yet and must remain server-only. No admin login or protected admin API is claimed to be operational by this schema migration.
+The service-role key must remain server-only. The Store API now includes a bearer-token verification endpoint at `GET /api/v1/admin/session`. It requires `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`; it is not operational until the project and migration are configured. It does not create login sessions, and no admin write API is enabled.
