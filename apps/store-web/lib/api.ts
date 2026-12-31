@@ -2,8 +2,9 @@ export type StoreApp = {
   slug: string; name: string; category: string; description: string;
   version: string; icon: string; status: "listed" | "coming-soon";
 };
-export type ApiEnvelope<T> = { data: T; requestId?: string; };
-const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1").replace(/\\/$/, "");
+export type StoreAppDetail = StoreApp & { longDescription: string; highlights: string[] };
+export type ApiEnvelope<T> = { data: T; requestId?: string };
+const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1").replace(/\/$/, "");
 async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     method: "GET", headers: { Accept: "application/json" }, cache: "no-store", signal
@@ -20,6 +21,6 @@ export function getStoreApps(params: { query?: string; category?: string }, sign
   const suffix = search.size ? `?${search.toString()}` : "";
   return request<StoreApp[]>(`/catalog/apps${suffix}`, signal);
 }
-export function getStoreApp(slug: string, signal?: AbortSignal) {
-  return request<StoreApp>(`/catalog/apps/${encodeURIComponent(slug)}`, signal);
+export function getStoreApp(slug: string) {
+  return request<StoreAppDetail>(`/catalog/apps/${encodeURIComponent(slug)}`);
 }
