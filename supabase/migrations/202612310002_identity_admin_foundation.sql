@@ -69,3 +69,21 @@ create trigger admin_memberships_touch_updated_at
 comment on schema identity is 'Private identity and authorization records for DOJO WALK Store administration.';
 comment on table identity.admin_memberships is 'Server-only admin allowlist. Never accept roles from browser input or user-editable metadata.';
 comment on table identity.admin_audit_events is 'Append-only administrative security and business action audit trail.';
+
+-- Narrow server-only lookup bridge. The identity schema remains unexposed
+-- through PostgREST; only service_role may execute this public-schema RPC.
+create or replace function public.get_store_admin_membership(p_user_id uuid)
+returns table (role text, membership_status text)
+language sql
+security definer
+stable
+set search_path = pg_catalog, identity
+as $$
+  select m.role, m.membership_status
+  from identity.admin_memberships as m
+  where m.user_id = p_user_id
+  limit 1;
+$$;
+
+revoke all on function public.get_store_admin_membership(uuid) from public, anon, authenticated;
+grant execute on function public.get_store_admin_membership(uuid) to service_role;
