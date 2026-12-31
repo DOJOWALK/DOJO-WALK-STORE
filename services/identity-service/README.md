@@ -4,17 +4,14 @@
 
 Own server-side authentication verification, admin membership checks, role authorization, session lifecycle and security audit events for DOJO WALK STORE.
 
-## Trust boundary
+## Implemented runtime boundary
 
-1. The browser submits an authentication credential to a server endpoint.
-2. The server validates the credential against Supabase Auth; decoded-but-unverified JWT claims are not sufficient.
-3. The server loads the user's current membership from the private `identity.admin_memberships` table.
-4. The server authorizes each operation using the database role/status, not browser-supplied role data.
-5. Privileged operations record an audit event in `identity.admin_audit_events`.
-
-## Current state
-
-The database foundation is versioned in `supabase/migrations/202612310002_identity_admin_foundation.sql`. Runtime authentication, membership lookup, login UI and admin APIs are not implemented yet. Do not treat this schema as a working login system.
+- `GET /api/v1/admin/session` accepts a Supabase access token in the `Authorization: Bearer` header.
+- The server validates the token by calling Supabase Auth `/auth/v1/user`. It does not trust decoded JWT claims.
+- The server calls the restricted `public.get_store_admin_membership(uuid)` RPC using the server-only service-role key.
+- The RPC reads the private `identity.admin_memberships` table. The `identity` schema itself is not exposed through PostgREST.
+- Only a membership with status `active` and a known role is accepted.
+- Responses are non-cacheable and include a request ID.
 
 ## Initial role model
 
@@ -24,3 +21,15 @@ The database foundation is versioned in `supabase/migrations/202612310002_identi
 - `support`: limited customer/support operations.
 
 All roles must be checked server-side on every protected request. Membership status must be `active`.
+
+## Required server environment
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+
+The service-role key must exist only in server runtime secrets. Never use a `NEXT_PUBLIC_` prefix and never send it to the browser.
+
+## Not yet implemented
+
+Admin sign-in UI, session persistence/cookie handling, CSRF/origin protection for cookie sessions, rate limiting, admin mutation endpoints and audit-event writing are not implemented. The current endpoint verifies a supplied bearer access token; it does not create a login session.
