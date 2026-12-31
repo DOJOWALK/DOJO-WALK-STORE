@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { StoreAdminRole } from "../../../../../../packages/contracts/src/identity";
+type StoreAdminRole = "owner" | "admin" | "release_manager" | "support";
 
 const ROLE_SET = new Set<StoreAdminRole>(["owner", "admin", "release_manager", "support"]);
 
