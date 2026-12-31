@@ -49,3 +49,61 @@ a{color:inherit;text-decoration:none}
  .mobile-nav a{display:flex;flex-direction:column;align-items:center;gap:4px;color:#777;font-size:10px;font-weight:700;min-width:56px}
  .mobile-nav a.active{color:#d87515}.mobile-nav span{font-size:19px;line-height:22px}
 }
+
+
+.topbar-inner{width:100%;display:flex;align-items:center;justify-content:space-between}
+.brand-accent{color:var(--orange)}
+.desktop-links{display:flex;align-items:center;gap:30px}
+.top-kicker{font-size:10px;color:#85888b;font-weight:800;letter-spacing:.8px}
+.browse-button{display:flex;align-items:center;gap:7px;background:var(--ink);color:white;padding:11px 16px;border-radius:10px;font-size:12px;font-weight:750}
+.hero{margin-top:26px}
+.hero h1 span{color:var(--orange)}
+.section-eyebrow{color:#D87515;margin-bottom:8px}
+.result-count{font-size:12px;color:#85888b}
+.app-card{display:block;color:inherit}
+.app-card-copy h3{font-size:15px;margin:15px 0 6px}
+.app-card-copy p{font-size:12px;line-height:1.6;color:var(--muted);min-height:38px;margin:0}
+.coming-status{font-size:10px;font-weight:750;color:#999}
+.empty-state{background:#fff;border:1px solid var(--line);border-radius:16px;padding:30px;text-align:center;color:#777;margin-top:15px;font-size:13px}
+.feature-copy{display:flex;gap:14px;align-items:center}
+.feature-copy strong{font-size:14px}
+.feature-copy p{font-size:12px;color:#777;margin:5px 0 0}
+.feature-note{font-size:12px;font-weight:750;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.back-link{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#666}
+.detail-shell{min-height:calc(100vh - 76px)}
+.breadcrumb{display:flex;align-items:center;gap:10px;color:#929497;font-size:12px;margin:28px 0 22px}
+.breadcrumb a{color:#555;font-weight:700}
+.detail-hero{display:flex;align-items:center;gap:25px;background:var(--ink);color:white;padding:38px;border-radius:23px}
+.detail-app-icon{width:94px;height:94px;flex:none;border-radius:25px;background:#fff2e5;color:#d87515;display:grid;place-items:center;font-size:37px;font-weight:900}
+.detail-heading h1{font-size:clamp(27px,4vw,40px);letter-spacing:-1.5px;margin:8px 0}
+.detail-heading p{color:#c8c9ca;font-size:14px;line-height:1.65;margin:0;max-width:650px}
+.detail-badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+.detail-badges span{display:inline-flex;align-items:center;gap:6px;border:1px solid #ffffff26;border-radius:99px;padding:7px 10px;color:#e5e5e5;font-size:11px}
+.detail-badges svg{color:var(--orange)}
+.detail-columns{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);gap:18px;margin-top:20px;align-items:start}
+.detail-panel,.download-panel{background:white;border:1px solid var(--line);border-radius:18px;padding:25px}
+.detail-panel h2,.download-panel h2{font-size:18px;letter-spacing:-.4px;margin:0 0 12px}
+.detail-panel>p,.download-panel>p{font-size:13px;line-height:1.75;color:#717579;margin:0}
+.highlights-title{margin-top:27px!important}
+.highlight-list{list-style:none;padding:0;margin:0;display:grid;gap:13px}
+.highlight-list li{display:flex;align-items:center;gap:10px;font-size:13px;color:#555}
+.highlight-list svg{color:#d87515;flex:none}
+.download-panel{position:sticky;top:96px}
+.download-panel-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:#fff2e5;color:#d87515;margin-bottom:17px}
+.download-panel h2{margin-bottom:8px}
+.download-button{width:100%;height:47px;margin-top:20px;border:0;border-radius:11px;background:#d7d7d5;color:#777;display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;font-weight:800;cursor:not-allowed}
+.download-note{display:block;margin-top:11px;font-size:10px;line-height:1.5;color:#999;text-align:center}
+@media(max-width:760px){
+ .topbar-inner{padding:0 17px}.hero{margin:0 -17px}.detail-shell{padding-bottom:20px}
+ .breadcrumb{margin:21px 0 16px}
+ .detail-hero{padding:24px 19px;border-radius:18px;align-items:flex-start;gap:15px}
+ .detail-app-icon{width:64px;height:64px;border-radius:18px;font-size:26px}
+ .detail-heading h1{font-size:25px;letter-spacing:-.8px;margin:6px 0}
+ .detail-heading p{font-size:12px}
+ .detail-badges{gap:6px;margin-top:12px}.detail-badges span{font-size:9px;padding:6px 8px}
+ .detail-columns{grid-template-columns:1fr;gap:12px;margin-top:13px}
+ .detail-panel,.download-panel{padding:19px;border-radius:16px}
+ .download-panel{position:static}
+ .feature-note{white-space:normal}
+ .app-card-copy h3{margin:0 0 4px}.app-card-copy p{min-height:0}
+}
