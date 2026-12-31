@@ -15,7 +15,7 @@ Official DOJO WALK application marketplace. This repository is a server-first mo
 - `services/analytics-service` — server-generated metrics.
 - `services/notification-service` — release announcements.
 - `packages/contracts`, `types`, `validation`, `security`, `config`, `ui` — shared contracts and presentation primitives.
-- `supabase` — database, Auth, Storage and migration foundation.
+- `supabase/migrations` — versioned database schema.
 - `infrastructure`, `docs`, `scripts` — operations and platform documentation.
 
 ## Local development
@@ -25,22 +25,32 @@ npm install
 npm run dev:store
 ```
 
-## Store API
+## Store catalogue API
 
-Set `NEXT_PUBLIC_API_BASE_URL` to the public API base URL (for example, `https://api.example.com/v1`). The Store requests:
-- `GET /catalog/apps?q=&category=`
-- `GET /catalog/apps/:slug`
+The Store browser calls same-origin server endpoints:
+- `GET /api/v1/catalog/apps?q=&category=`
+- `GET /api/v1/catalog/apps/:slug`
 
-Expected responses are JSON envelopes containing `data`. The API Gateway and catalogue service are not deployed yet, so catalogue screens will show an unavailable state until the server endpoint is connected.
+The Next.js route handlers act as the initial API Gateway boundary and call the server-only catalogue data adapter. The browser never connects to Supabase. The adapter uses only server environment variables and the public Supabase anon key; PostgreSQL RLS limits reads to published catalogue rows.
+
+Copy `apps/store-web/.env.example` to the deployment environment and configure:
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_SITE_URL` (for canonical sitemap URLs)
+
+Never expose the Supabase service-role key or any signing secret to the browser. The custom `catalog` schema must be added to Supabase API exposed schemas before the PostgREST adapter can query it. Apply the migration in `supabase/migrations` first.
+
+Until a Supabase project is configured and catalogue records are published by a trusted server workflow, the Store API safely returns an unavailable/empty state. This is intentional; no client-side mock catalogue or privileged fallback is used.
 
 ## Architecture rules
 
-1. Frontends do not access the database directly.
-2. Frontends do not decide authorization, release eligibility, pricing, APK validity or download permissions.
-3. Server validates every request and returns a consistent response envelope.
-4. APK objects remain private; downloads are handed off through short-lived server-authorized URLs.
-5. Services own their data and communicate through APIs/events.
-6. Begin as a modular low-cost deployment; split services into independent deployments only when operationally justified.
+1. Frontends send requests and render responses only.
+2. Frontends do not access the database directly.
+3. Frontends do not decide authorization, release eligibility, pricing, APK validity or download permissions.
+4. Server validates every request and returns a consistent response envelope.
+5. APK objects remain private; downloads are handed off through short-lived server-authorized URLs.
+6. Services own their data and communicate through APIs/events.
+7. Begin as a modular low-cost deployment; split services into independent deployments only when operationally justified.
 
 ## Brand
 
