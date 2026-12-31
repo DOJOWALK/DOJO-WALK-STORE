@@ -30,6 +30,7 @@ npm run dev:store
 The Store browser calls same-origin server endpoints:
 - `GET /api/v1/catalog/apps?q=&category=`
 - `GET /api/v1/catalog/apps/:slug`
+- `GET /api/v1/admin/session` — validates a Supabase bearer token and resolves active admin membership server-side.
 
 The Next.js route handlers act as the initial API Gateway boundary and call the server-only catalogue data adapter. The browser never connects to Supabase. The adapter uses only server environment variables and the public Supabase anon key; PostgreSQL RLS limits reads to published catalogue rows.
 
