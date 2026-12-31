@@ -71,7 +71,7 @@ export async function listPublishedApps(input: { query?: string; category?: stri
   });
   if (input.category) params.set("category", `eq.${input.category}`);
   if (input.query) {
-    const safe = input.query.replace(/[^\\p{L}\\p{N}\\s._-]/gu, " ").trim();
+    const safe = input.query.replace(/[^a-zA-Z0-9 ._-]/g, " ").trim();
     if (safe) params.set("or", `(name.ilike.*${safe}*,short_description.ilike.*${safe}*)`);
   }
   const rows = await catalogRequest(`apps?${params.toString()}`);
