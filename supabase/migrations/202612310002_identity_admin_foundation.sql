@@ -12,10 +12,7 @@ create table if not exists identity.admin_memberships (
     check (membership_status in ('active', 'suspended', 'revoked')),
   invited_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  constraint owner_membership_active_or_suspended check (
-    role <> 'owner' or membership_status <> 'revoked'
-  )
+  updated_at timestamptz not null default now()
 );
 
 create index if not exists admin_memberships_active_role_idx
