@@ -15,7 +15,7 @@ export default function Home() {
     const timer = window.setTimeout(async () => {
       setLoading(true); setError(false);
       try { setApps(await getStoreApps({ query, category }, controller.signal)); }
-      catch (err) { if (!controller.signal.aborted) setError(true); }
+      catch { if (!controller.signal.aborted) setError(true); }
       finally { if (!controller.signal.aborted) setLoading(false); }
     }, 250);
     return () => { window.clearTimeout(timer); controller.abort(); };
