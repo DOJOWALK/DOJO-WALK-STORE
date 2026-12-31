@@ -6,12 +6,18 @@ Own server-side authentication verification, admin membership checks, role autho
 
 ## Implemented runtime boundary
 
-- `GET /api/v1/admin/session` accepts a Supabase access token in the `Authorization: Bearer` header.
-- The server validates the token by calling Supabase Auth `/auth/v1/user`. It does not trust decoded JWT claims.
-- The server calls the restricted `public.get_store_admin_membership(uuid)` RPC using the server-only service-role key.
-- The RPC reads the private `identity.admin_memberships` table. The `identity` schema itself is not exposed through PostgREST.
-- Only a membership with status `active` and a known role is accepted.
-- Responses are non-cacheable and include a request ID.
+- `POST /api/v1/admin/auth/login` exchanges credentials with Supabase Auth from the server, verifies active admin membership, and sets access/refresh tokens as HttpOnly cookies.
+- `GET /api/v1/admin/session` validates the access cookie with Supabase Auth and resolves the current membership.
+- `POST /api/v1/admin/auth/refresh` rotates the session using the refresh cookie and re-checks current admin membership before setting new cookies.
+- `POST /api/v1/admin/auth/logout` requests Supabase sign-out and clears local auth cookies.
+- Mutating auth requests require a matching same-origin `Origin` header.
+- The server uses the restricted `public.get_store_admin_membership(uuid)` RPC with its server-only service-role credential. The private `identity` schema is not exposed through PostgREST.
+- Tokens are HttpOnly, SameSite=Lax cookies, scoped to `/api/v1/admin`; Secure is enabled in production.
+- Responses are non-cacheable and include request IDs.
+
+## Admin frontend
+
+The Store Web app contains `/admin/login` and `/admin`. The login page only submits credentials to the server endpoint. The workspace obtains identity from the session endpoint and refreshes an expired access session through the refresh endpoint. It does not make authorization decisions or access the database.
 
 ## Initial role model
 
@@ -20,7 +26,7 @@ Own server-side authentication verification, admin membership checks, role autho
 - `release_manager`: catalogue and release workflow operations.
 - `support`: limited customer/support operations.
 
-All roles must be checked server-side on every protected request. Membership status must be `active`.
+All protected APIs must check current role and active membership server-side on every request.
 
 ## Required server environment
 
@@ -30,6 +36,6 @@ All roles must be checked server-side on every protected request. Membership sta
 
 The service-role key must exist only in server runtime secrets. Never use a `NEXT_PUBLIC_` prefix and never send it to the browser.
 
-## Not yet implemented
+## Remaining security work
 
-Admin sign-in UI, session persistence/cookie handling, CSRF/origin protection for cookie sessions, rate limiting, admin mutation endpoints and audit-event writing are not implemented. The current endpoint verifies a supplied bearer access token; it does not create a login session.
+Distributed rate limiting / abuse controls, CSRF hardening beyond strict same-origin checks, audit-event writing, role-specific authorization helpers, recovery flows, MFA policy and automated integration tests remain to be implemented. The login UI and endpoints are not live until the Supabase project, migrations and server secrets are configured.
