@@ -43,3 +43,19 @@ grant all on catalog.apps to service_role;
 
 comment on schema catalog is 'Owned by the DOJO WALK Store Catalog Service.';
 comment on table catalog.apps is 'Public app catalogue. Only published rows are visible to browser-facing API roles.';
+
+create or replace function catalog.touch_updated_at()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, catalog
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists apps_touch_updated_at on catalog.apps;
+create trigger apps_touch_updated_at
+  before update on catalog.apps
+  for each row execute function catalog.touch_updated_at();
