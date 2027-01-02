@@ -11,7 +11,7 @@ Owns release lifecycle, version metadata, approval workflow, APK validation, che
 ## Upload APIs
 
 1. `POST /api/v1/admin/apps/:id/releases/upload-intent` — active owner/admin/release_manager requests an intent with expected file size and changelog. The server reads the registered Android identity, creates a random immutable object key and a signed upload capability. Maximum file size is 512 MiB.
-2. The client uploads only the APK bytes to that one private object. It cannot choose object path, package name, signer, hash, version or release state.
+2. The client uploads only APK bytes to that one private object using the returned signed TUS capability (6 MiB chunks, resumable). It cannot choose object path, package name, signer, hash, version or release state.
 3. `POST /api/v1/admin/releases/:intentId/finalize` — the server resolves the intent using the authenticated actor, checks expiry, streams the private Storage object to the private APK verifier, and checks the verifier response.
 4. `admin_finalize_store_release_upload` atomically inserts a verified draft release, consumes the upload intent and writes an audit event. It rejects replay, actor mismatch, expired intents, identity mismatch, invalid metadata and duplicate app version codes.
 5. Uploader submits the draft; a different owner/admin approves or rejects; owner/admin publishes.
@@ -25,6 +25,6 @@ The database RPCs independently check active membership and role. Do not accept 
 ## Important operational limitations
 
 - Supabase signed upload capabilities may remain valid longer than the 15-minute database intent. The intent cannot be finalized after expiry, but an unused capability may still upload an orphan object until Storage expires it. Do not log or share it; implement scheduled orphan cleanup.
-- Standard signed upload is currently wired as the initial transport. Supabase recommends resumable/TUS uploads for files larger than 6 MB; the Admin upload UI must use TUS before this pipeline is considered production-ready.
-- Upload UI, resumable transport, orphan cleanup, deployment, live Supabase migration application, end-to-end APK verification, download authorization and signed download handoff remain outstanding.
+- The server now returns a signed TUS resumable-upload capability for the private object. The Admin upload UI must use the returned TUS endpoint, `x-signature` token, fixed bucket/object metadata and 6 MiB chunk size; it must never create its own object path or token.
+- Upload UI, orphan cleanup, deployment, live Supabase migration application, end-to-end APK verification, download authorization and signed download handoff remain outstanding.
 - Do not enable download CTA until the download service validates published status, records an audit event and issues a short-lived download handoff.
