@@ -12,6 +12,8 @@ const PORT = Number(process.env.PORT ?? 8788);
 const TOKEN = process.env.APK_VERIFIER_TOKEN ?? "";
 const MAX_BYTES = Number(process.env.APK_VERIFIER_MAX_BYTES ?? 536870912);
 const TOKEN_BYTES = Buffer.from(TOKEN, "utf8");
+const MAX_CONCURRENT = 2;
+let activeVerifications = 0;
 if (TOKEN.length < 32) throw new Error("APK_VERIFIER_TOKEN must contain at least 32 characters");
 if (!Number.isSafeInteger(MAX_BYTES) || MAX_BYTES < 1048576 || MAX_BYTES > 2147483648) throw new Error("APK_VERIFIER_MAX_BYTES must be between 1 MiB and 2 GiB");
 
@@ -59,6 +61,11 @@ const server = createServer(async (request, response) => {
     return send(response, 400, { error: { code: error.message } }, requestId);
   }
 
+  if (activeVerifications >= MAX_CONCURRENT) {
+    request.resume();
+    return send(response, 429, { error: { code: "VERIFIER_BUSY" } }, requestId);
+  }
+  activeVerifications += 1;
   let directory;
   try {
     directory = await mkdtemp(join(tmpdir(), "dojo-apk-"));
@@ -73,6 +80,7 @@ const server = createServer(async (request, response) => {
     send(response, status, { error: { code: status === 422 ? "APK_VERIFICATION_FAILED" : code, detail: code } }, requestId);
   } finally {
     if (directory) await rm(directory, { recursive: true, force: true }).catch(() => {});
+    activeVerifications -= 1;
   }
 });
 
