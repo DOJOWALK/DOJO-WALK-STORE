@@ -89,7 +89,7 @@ export default function AdminAppsPage() {
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload?.error?.message ?? "The application could not be created.");
-      setApps((current) => [payload.data, ...current]);
+      setApps((current) => editingId ? current.map((app) => app.id === editingId ? payload.data : app) : [payload.data, ...current]);
       setForm(EMPTY_FORM);
       setEditingId(null);
       setMessage(editingId ? "Application updated successfully." : "Application created successfully.");
