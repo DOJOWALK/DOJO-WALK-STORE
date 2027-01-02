@@ -36,7 +36,7 @@ begin
   if v_status is distinct from 'active' then
     raise exception using errcode = '42501', message = 'ADMIN_ACCESS_DENIED';
   end if;
-  if p_action not in ('create', 'update') then
+  if p_action is null or p_action not in ('create', 'update') then
     raise exception using errcode = '22023', message = 'INVALID_CATALOG_ACTION';
   end if;
   if p_action = 'create' and v_role not in ('owner', 'admin') then
