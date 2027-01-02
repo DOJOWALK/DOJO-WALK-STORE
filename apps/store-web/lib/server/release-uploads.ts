@@ -43,15 +43,19 @@ export async function createReleaseUploadIntent(
       body: JSON.stringify({}), cache: "no-store", signal: AbortSignal.timeout(12000) }
   );
   if (!signed.ok) throw new Error("SIGNED_UPLOAD_URL_CREATE_FAILED");
-  const signedData = await signed.json() as { url?: string; signedURL?: string; token?: string };
-  const relative = signedData.url ?? signedData.signedURL;
-  const signedUrl = relative ? (relative.startsWith("http") ? relative : `${url}/storage/v1${relative.startsWith("/") ? "" : "/"}${relative}`) : null;
+  const signedData = await signed.json() as { token?: string };
   const token = signedData.token;
-  if (!signedUrl || !token) throw new Error("SIGNED_UPLOAD_URL_INVALID");
+  if (!token) throw new Error("SIGNED_UPLOAD_URL_INVALID");
+  const storageUrl = new URL(url);
+  if (storageUrl.hostname.endsWith(".supabase.co")) {
+    storageUrl.hostname = storageUrl.hostname.replace(/\.supabase\.co$/, ".storage.supabase.co");
+  }
+  const tusEndpoint = `${storageUrl.origin}/storage/v1/upload/resumable`;
   return {
     intentId: intent.id, bucket: BUCKET, storageKey: intent.storageKey,
     expectedFileSizeBytes: intent.expectedFileSizeBytes, expiresAt: intent.expiresAt,
-    signedUrl, token, uploadMethod: "PUT" as const,
+    tusEndpoint, uploadToken: token, uploadMethod: "TUS" as const,
+    chunkSizeBytes: 6291456,
     contentType: "application/vnd.android.package-archive"
   };
 }
