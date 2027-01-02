@@ -155,7 +155,7 @@ export default function AdminAppsPage() {
           {loading ? <div className="admin-app-empty">Loading applications…</div> : apps.length === 0 ? <div className="admin-app-empty">No catalogue entries yet.</div> : apps.map((app) => (
             <article className="admin-app-row" key={app.id}>
               <div><strong>{app.name}</strong><span>{app.slug} · {app.category}</span><small>{app.shortDescription}</small></div>
-              <div className="admin-app-row-meta"><b className={`admin-app-status ${app.publicationStatus}`}>{app.publicationStatus}</b><small>{app.latestVersion ?? "Version pending"}</small><button className="admin-app-edit" onClick={() => editApp(app)}>Edit</button></div>
+              <div className="admin-app-row-meta"><b className={`admin-app-status ${app.publicationStatus}`}>{app.publicationStatus}</b><small>{app.latestVersion ?? "Version pending"}</small><button className="admin-app-edit" onClick={() => editApp(app)}>Edit</button><a className="admin-app-edit" href={`/admin/apps/${app.id}/android-identity`}>Android identity</a></div>
             </article>
           ))}
         </section>
