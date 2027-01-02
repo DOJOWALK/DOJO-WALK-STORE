@@ -6,7 +6,7 @@ export type AdminReleaseRecord = {
   appName: string;
   appSlug: string;
   version: string;
-  versionCode: number;
+  versionCode: string;
   changelog: string;
   packageName: string;
   fileSizeBytes: number;
