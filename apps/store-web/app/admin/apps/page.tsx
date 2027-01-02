@@ -115,7 +115,7 @@ export default function AdminAppsPage() {
       latestVersion: app.latestVersion ?? "",
       iconUrl: app.iconUrl ?? "",
       publicationStatus: app.publicationStatus,
-      highlights: app.highlights.join("\\n")
+      highlights: app.highlights.join("\n")
     });
     setMessage("");
     setError("");
