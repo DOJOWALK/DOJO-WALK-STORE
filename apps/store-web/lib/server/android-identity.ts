@@ -7,7 +7,7 @@ export type AndroidIdentity = {
   configured: boolean;
 };
 
-export async function getAdminAndroidIdentity(appId: string): Promise<AndroidIdentity> {
+  const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
   const url = process.env.SUPABASE_URL?.replace(/\\/$/, "");
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) throw new Error("ANDROID_IDENTITY_NOT_CONFIGURED");
