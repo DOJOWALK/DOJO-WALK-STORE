@@ -8,6 +8,7 @@ type Identity = {
   packageName: string | null;
   signingCertificateSha256: string | null;
   configured: boolean;
+  canEdit: boolean;
 };
 
 export default function AndroidIdentityPage() {
@@ -94,13 +95,13 @@ export default function AndroidIdentityPage() {
             <h2>Trusted application identity</h2>
             <p>These values are stored on the server and are not taken from an uploaded APK. Only an active owner/admin can change them.</p>
             <form onSubmit={save}>
-              <label>Android package name<input value={packageName} onChange={(event) => setPackageName(event.target.value)} placeholder="com.example.application" autoComplete="off" /></label>
-              <label>Signing certificate SHA-256<input value={fingerprint} onChange={(event) => setFingerprint(event.target.value)} placeholder="64 hexadecimal characters" autoComplete="off" spellCheck={false} /></label>
+              <label>Android package name<input disabled={!identity?.canEdit} value={packageName} onChange={(event) => setPackageName(event.target.value)} placeholder="com.example.application" autoComplete="off" /></label>
+              <label>Signing certificate SHA-256<input disabled={!identity?.canEdit} value={fingerprint} onChange={(event) => setFingerprint(event.target.value)} placeholder="64 hexadecimal characters" autoComplete="off" spellCheck={false} /></label>
               <p className="admin-app-empty">Enter both values together. To clear the registered identity, clear both fields. Obtain the fingerprint from the trusted release signing certificate, not from an untrusted upload.</p>
               {identity ? <p className={identity.configured ? "admin-app-success" : "admin-app-empty"} role="status">{identity.configured ? "Identity configured" : "Identity not configured — APK uploads must remain blocked"}</p> : null}
               {error ? <p className="admin-app-error" role="alert">{error}</p> : null}
               {message ? <p className="admin-app-success" role="status">{message}</p> : null}
-              <button type="submit" disabled={saving}>{saving ? "Saving…" : "Save Android identity"}</button>
+              <button type="submit" disabled={saving || !identity?.canEdit}>{saving ? "Saving…" : "Save Android identity"}</button>
             </form>
           </>
         )}
