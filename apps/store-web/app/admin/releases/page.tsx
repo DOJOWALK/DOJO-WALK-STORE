@@ -82,7 +82,7 @@ export default function AdminReleasesPage() {
         <div className="admin-release-hash"><small>SHA-256</small><code>{release.sha256}</code></div>
         {release.rejectionReason ? <p className="admin-release-rejection">Rejected: {release.rejectionReason}</p> : null}
         <div className="admin-release-actions">
-          {release.status === "draft" ? <button disabled={busy === release.id} onClick={() => void act(release, "submit")}>Submit for review</button> : null}
+          {release.status === "draft" && ["owner", "admin", "release_manager"].includes(role) ? <button disabled={busy === release.id} onClick={() => void act(release, "submit")}>Submit for review</button> : null}
           {release.status === "pending_review" && ["owner", "admin"].includes(role) ? <><button disabled={busy === release.id} onClick={() => void act(release, "approve")}>Approve</button><button className="danger" disabled={busy === release.id} onClick={() => void act(release, "reject")}>Reject</button></> : null}
           {release.status === "approved" && ["owner", "admin"].includes(role) ? <button disabled={busy === release.id} onClick={() => void act(release, "publish")}>Publish release</button> : null}
           {release.status === "published" && ["owner", "admin"].includes(role) ? <button className="danger" disabled={busy === release.id} onClick={() => void act(release, "archive")}>Archive release</button> : null}
