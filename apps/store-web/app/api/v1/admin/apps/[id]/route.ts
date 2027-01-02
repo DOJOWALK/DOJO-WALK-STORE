@@ -61,8 +61,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return NextResponse.json({ data, requestId }, { headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } });
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
-    const status = code === "APP_NOT_FOUND" ? 404 : code === "APP_SLUG_CONFLICT" ? 409 : 503;
-    const message = code === "APP_NOT_FOUND" ? "The application was not found." : code === "APP_SLUG_CONFLICT" ? "An application already uses this slug." : "The application could not be updated.";
+    const status = code === "APP_NOT_FOUND" ? 404 : code === "APP_SLUG_CONFLICT" ? 409 : code === "ADMIN_ACCESS_DENIED" ? 403 : 503;
+    const message = code === "APP_NOT_FOUND" ? "The application was not found." : code === "APP_SLUG_CONFLICT" ? "An application already uses this slug." : code === "ADMIN_ACCESS_DENIED" ? "Your admin role no longer permits this action." : "The application could not be updated.";
     return NextResponse.json({ error: { code: code || "ADMIN_CATALOG_WRITE_FAILED", message }, requestId }, { status });
   }
 }
