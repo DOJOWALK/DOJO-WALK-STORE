@@ -7,6 +7,37 @@ export type AndroidIdentity = {
   configured: boolean;
 };
 
+export async function getAdminAndroidIdentity(appId: string): Promise<AndroidIdentity> {
+  const url = process.env.SUPABASE_URL?.replace(/\\/$/, "");
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) throw new Error("ANDROID_IDENTITY_NOT_CONFIGURED");
+  const params = new URLSearchParams({
+    select: "id,android_package_name,android_signing_certificate_sha256",
+    id: `eq.${appId}`,
+    limit: "1"
+  });
+  const response = await fetch(`${url}/rest/v1/apps?${params.toString()}`, {
+    headers: {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+      Accept: "application/json",
+      "Accept-Profile": "catalog"
+    },
+    cache: "no-store",
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) throw new Error("ANDROID_IDENTITY_READ_FAILED");
+  const rows = await response.json() as Array<{ id: string; android_package_name: string | null; android_signing_certificate_sha256: string | null }>;
+  const row = rows[0];
+  if (!row) throw new Error("APP_NOT_FOUND");
+  return {
+    appId: row.id,
+    packageName: row.android_package_name,
+    signingCertificateSha256: row.android_signing_certificate_sha256,
+    configured: Boolean(row.android_package_name && row.android_signing_certificate_sha256)
+  };
+}
+
 export async function setAdminAndroidIdentity(
   actorUserId: string,
   appId: string,
