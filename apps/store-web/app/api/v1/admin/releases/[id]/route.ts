@@ -10,6 +10,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const requestId = crypto.randomUUID();
   const identity = await getRequestAdminIdentity(request);
   if (!identity.ok) return NextResponse.json({ error: { code: identity.code, message: "Admin access is required." }, requestId }, { status: identity.status });
+  const origin = request.headers.get("origin");
+  if (!origin || origin !== request.nextUrl.origin) {
+    return NextResponse.json({ error: { code: "INVALID_ORIGIN", message: "This request origin is not allowed." }, requestId }, { status: 403 });
+  }
   const { id } = await params;
   if (!UUID.test(id)) return NextResponse.json({ error: { code: "INVALID_RELEASE_ID", message: "The release identifier is invalid." }, requestId }, { status: 400 });
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
