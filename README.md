@@ -54,7 +54,7 @@ Never expose the service-role key or verifier token through a `NEXT_PUBLIC_` var
 
 ## Database and release setup
 
-Apply migrations in order from `supabase/migrations`. The latest migration creates a private `dojo-apk-releases` bucket (512 MiB object limit), actor-bound 15-minute upload intents, and database RPCs for intent creation and atomic verified-release finalization. No Storage object policies are granted to browser roles; signed upload capabilities are minted only by the trusted server.
+Apply migrations in order from `supabase/migrations`. The latest migration creates a private `dojo-apk-releases` bucket (512 MiB object limit), actor-bound 15-minute upload intents, database RPCs for intent creation and atomic verified-release finalization, and a signed TUS resumable-upload capability (6 MiB chunks). No Storage object policies are granted to browser roles; signed upload capabilities are minted only by the trusted server.
 
 Before upload, an owner/admin must register each app's expected Android package name and signing certificate SHA-256. The verifier compares the real APK manifest and signing certificate against that registry and computes the file hash from actual bytes. Finalization checks the intent owner, expiry, single-use state, registered identity, exact file size and verifier response before creating a draft release. The subsequent review workflow still requires uploader submission, a different owner/admin reviewer, and owner/admin publication.
 
@@ -74,7 +74,7 @@ The signed upload URL is a capability: do not log it, persist it in analytics, o
 
 Implemented in GitHub: public Store and Admin foundations, Android identity registry, release state machine, isolated APK verifier, private upload-intent migration, protected intent/finalize APIs and server-side verification orchestration.
 
-Not yet configured or verified live: Supabase project/migrations, deployed private verifier, real Storage upload/finalization, Admin upload UI, TUS/resumable upload UX, orphan cleanup, download authorization/handoff, end-to-end tests and deployment. The download CTA must remain disabled until download authorization and audit are implemented.
+Not yet configured or verified live: Supabase project/migrations, deployed private verifier, real Storage upload/finalization, Admin upload UI, orphan cleanup, download authorization/handoff, end-to-end tests and deployment. The download CTA must remain disabled until download authorization and audit are implemented.
 
 ## Brand
 
