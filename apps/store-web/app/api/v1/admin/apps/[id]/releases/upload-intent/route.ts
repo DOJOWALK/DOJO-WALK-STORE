@@ -21,10 +21,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
     return NextResponse.json({ error: { code: "INVALID_CONTENT_TYPE", message: "A JSON request is required." }, requestId }, { status: 415 });
   }
-  const length = Number(request.headers.get("content-length") ?? "0");
-  if (length > 4096) return NextResponse.json({ error: { code: "REQUEST_TOO_LARGE", message: "The request is too large." }, requestId }, { status: 413 });
   try {
-    const body = await request.json() as Record<string, unknown>;
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 4096) {
+      return NextResponse.json({ error: { code: "REQUEST_TOO_LARGE", message: "The request is too large." }, requestId }, { status: 413 });
+    }
+    const body = JSON.parse(rawBody) as Record<string, unknown>;
     const size = body.fileSizeBytes;
     const changelog = typeof body.changelog === "string" ? body.changelog : "";
     if (!Number.isSafeInteger(size) || Number(size) < 1 || Number(size) > MAX_BYTES || changelog.length > 12000) {
