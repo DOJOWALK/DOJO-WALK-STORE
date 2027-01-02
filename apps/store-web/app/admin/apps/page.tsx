@@ -25,7 +25,7 @@ type FormState = {
   description: string;
   latestVersion: string;
   iconUrl: string;
-  publicationStatus: "draft" | "published";
+  publicationStatus: "draft" | "published" | "archived";
   highlights: string;
 };
 
@@ -114,7 +114,7 @@ export default function AdminAppsPage() {
       description: app.description,
       latestVersion: app.latestVersion ?? "",
       iconUrl: app.iconUrl ?? "",
-      publicationStatus: app.publicationStatus === "archived" ? "draft" : app.publicationStatus,
+      publicationStatus: app.publicationStatus,
       highlights: app.highlights.join("\\n")
     });
     setMessage("");
@@ -144,7 +144,7 @@ export default function AdminAppsPage() {
           <label>Full description<textarea rows={4} maxLength={12000} value={form.description} onChange={(e) => update("description", e.target.value)} /></label>
           <div className="admin-form-two"><label>Version<input maxLength={40} value={form.latestVersion} onChange={(e) => update("latestVersion", e.target.value)} placeholder="1.0.0" /></label><label>Icon URL<input type="url" maxLength={2048} value={form.iconUrl} onChange={(e) => update("iconUrl", e.target.value)} placeholder="https://…" /></label></div>
           <label>Highlights <small>(one per line, up to 12)</small><textarea rows={3} value={form.highlights} onChange={(e) => update("highlights", e.target.value)} /></label>
-          <label>Publication status<select value={form.publicationStatus} onChange={(e) => update("publicationStatus", e.target.value as FormState["publicationStatus"])}><option value="draft">Draft</option><option value="published">Published</option></select></label>
+          <label>Publication status<select value={form.publicationStatus} onChange={(e) => update("publicationStatus", e.target.value as FormState["publicationStatus"])}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
           {error ? <p className="admin-app-error" role="alert">{error}</p> : null}
           {message ? <p className="admin-app-success" role="status">{message}</p> : null}
           <button type="submit" disabled={saving}>{saving ? "Saving…" : editingId ? "Save changes" : "Create application"}</button>
