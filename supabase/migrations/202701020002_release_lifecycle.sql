@@ -77,7 +77,7 @@ begin
   if v_membership_status is distinct from 'active' then
     raise exception using errcode = '42501', message = 'ADMIN_ACCESS_DENIED';
   end if;
-  if v_action not in ('create', 'submit', 'approve', 'reject', 'publish', 'archive') then
+  if v_action is null or v_action not in ('create', 'submit', 'approve', 'reject', 'publish', 'archive') then
     raise exception using errcode = '22023', message = 'INVALID_RELEASE_ACTION';
   end if;
 
