@@ -61,7 +61,7 @@ export default function AdminDashboardPage() {
         <article><span>03</span><h2>Downloads</h2><p>Review authorized download activity and operational status.</p><small>API integration pending</small></article>
         <article><span>04</span><h2>Security</h2><p>Admin membership and audit tools will be added behind role checks.</p><small>API integration pending</small></article>
       </section>
-      <p className="admin-workspace-note">This workspace currently verifies your identity only. No catalogue, release or download changes are enabled here yet.</p>
+      <p className="admin-workspace-note">Applications and release review transitions are connected to protected server APIs. APK upload verification and authorized downloads are still pending.</p>
     </main>
   );
 }
