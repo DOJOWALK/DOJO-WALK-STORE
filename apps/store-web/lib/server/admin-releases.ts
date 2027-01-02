@@ -7,7 +7,7 @@ export type AdminRelease = {
   appName: string;
   appSlug: string;
   version: string;
-  versionCode: number;
+  versionCode: string;
   changelog: string;
   packageName: string;
   fileSizeBytes: number;
@@ -60,7 +60,7 @@ function config() {
 function mapRelease(row: DbRelease): AdminRelease {
   return {
     id: row.id, appId: row.app_id, appName: row.app?.name ?? "Unknown application",
-    appSlug: row.app?.slug ?? "", version: row.version, versionCode: Number(row.version_code),
+    appSlug: row.app?.slug ?? "", version: row.version, versionCode: String(row.version_code),
     changelog: row.changelog, packageName: row.package_name,
     fileSizeBytes: Number(row.file_size_bytes), sha256: row.sha256,
     signingCertificateSha256: row.signing_certificate_sha256,
