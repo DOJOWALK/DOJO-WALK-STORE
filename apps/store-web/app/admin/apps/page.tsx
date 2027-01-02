@@ -9,6 +9,9 @@ type AdminApp = {
   name: string;
   category: string;
   shortDescription: string;
+  description: string;
+  iconUrl: string | null;
+  highlights: string[];
   publicationStatus: "draft" | "published" | "archived";
   latestVersion: string | null;
   updatedAt: string;
@@ -36,6 +39,7 @@ export default function AdminAppsPage() {
   const [apps, setApps] = useState<AdminApp[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -72,8 +76,8 @@ export default function AdminAppsPage() {
     setMessage("");
     setError("");
     try {
-      const response = await fetch("/api/v1/admin/apps", {
-        method: "POST",
+      const response = await fetch(editingId ? `/api/v1/admin/apps/${editingId}` : "/api/v1/admin/apps", {
+        method: editingId ? "PATCH" : "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -87,7 +91,8 @@ export default function AdminAppsPage() {
       if (!response.ok) throw new Error(payload?.error?.message ?? "The application could not be created.");
       setApps((current) => [payload.data, ...current]);
       setForm(EMPTY_FORM);
-      setMessage("Application saved successfully.");
+      setEditingId(null);
+      setMessage(editingId ? "Application updated successfully." : "Application created successfully.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The application could not be created.");
     } finally {
@@ -99,13 +104,38 @@ export default function AdminAppsPage() {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
+  function editApp(app: AdminApp) {
+    setEditingId(app.id);
+    setForm({
+      slug: app.slug,
+      name: app.name,
+      category: app.category,
+      shortDescription: app.shortDescription,
+      description: app.description,
+      latestVersion: app.latestVersion ?? "",
+      iconUrl: app.iconUrl ?? "",
+      publicationStatus: app.publicationStatus === "archived" ? "draft" : app.publicationStatus,
+      highlights: app.highlights.join("\\n")
+    });
+    setMessage("");
+    setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(EMPTY_FORM);
+    setMessage("");
+    setError("");
+  }
+
   return (
     <main className="admin-workspace">
       <header className="admin-topbar"><a href="/admin" className="admin-wordmark"><span>DW</span> DOJO WALK <b>STORE</b></a><a className="admin-signout" href="/admin">Dashboard</a></header>
       <section className="admin-welcome"><span>CATALOGUE MANAGEMENT</span><h1>Applications</h1><p>Create catalogue entries and control their publication state through protected server APIs.</p></section>
       <section className="admin-apps-layout">
         <form className="admin-app-form" onSubmit={createApp}>
-          <h2>Add application</h2>
+          <h2>{editingId ? "Edit application" : "Add application"}</h2>
           <p>Server validates all fields and checks your current admin role before saving.</p>
           <label>Application name<input required minLength={2} maxLength={100} value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="DOJO WALK Admin" /></label>
           <label>URL slug<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={100} value={form.slug} onChange={(e) => update("slug", e.target.value)} placeholder="dojo-walk-admin" /></label>
@@ -117,14 +147,15 @@ export default function AdminAppsPage() {
           <label>Publication status<select value={form.publicationStatus} onChange={(e) => update("publicationStatus", e.target.value as FormState["publicationStatus"])}><option value="draft">Draft</option><option value="published">Published</option></select></label>
           {error ? <p className="admin-app-error" role="alert">{error}</p> : null}
           {message ? <p className="admin-app-success" role="status">{message}</p> : null}
-          <button type="submit" disabled={saving}>{saving ? "Saving…" : "Save application"}</button>
+          <button type="submit" disabled={saving}>{saving ? "Saving…" : editingId ? "Save changes" : "Create application"}</button>
+          {editingId ? <button type="button" className="admin-app-cancel" onClick={cancelEdit}>Cancel editing</button> : null}
         </form>
         <section className="admin-app-list">
           <div className="admin-app-list-head"><div><h2>Catalogue entries</h2><p>Includes drafts and archived records.</p></div><button onClick={() => void loadApps()}>Refresh</button></div>
           {loading ? <div className="admin-app-empty">Loading applications…</div> : apps.length === 0 ? <div className="admin-app-empty">No catalogue entries yet.</div> : apps.map((app) => (
             <article className="admin-app-row" key={app.id}>
               <div><strong>{app.name}</strong><span>{app.slug} · {app.category}</span><small>{app.shortDescription}</small></div>
-              <div className="admin-app-row-meta"><b className={`admin-app-status ${app.publicationStatus}`}>{app.publicationStatus}</b><small>{app.latestVersion ?? "Version pending"}</small></div>
+              <div className="admin-app-row-meta"><b className={`admin-app-status ${app.publicationStatus}`}>{app.publicationStatus}</b><small>{app.latestVersion ?? "Version pending"}</small><button className="admin-app-edit" onClick={() => editApp(app)}>Edit</button></div>
             </article>
           ))}
         </section>
