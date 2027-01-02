@@ -7,10 +7,15 @@ export type AndroidIdentity = {
   configured: boolean;
 };
 
+function getConfig() {
   const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
-  const url = process.env.SUPABASE_URL?.replace(/\\/$/, "");
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) throw new Error("ANDROID_IDENTITY_NOT_CONFIGURED");
+  return { url, serviceKey };
+}
+
+export async function getAdminAndroidIdentity(appId: string): Promise<AndroidIdentity> {
+  const { url, serviceKey } = getConfig();
   const params = new URLSearchParams({
     select: "id,android_package_name,android_signing_certificate_sha256",
     id: `eq.${appId}`,
@@ -45,10 +50,7 @@ export async function setAdminAndroidIdentity(
   signingCertificateSha256: string | null,
   requestId: string
 ): Promise<AndroidIdentity> {
-  const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) throw new Error("ANDROID_IDENTITY_NOT_CONFIGURED");
-
+  const { url, serviceKey } = getConfig();
   const response = await fetch(`${url}/rest/v1/rpc/admin_set_store_app_android_identity`, {
     method: "POST",
     headers: {
