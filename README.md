@@ -30,10 +30,11 @@ npm run dev:store
 The Store browser calls same-origin server endpoints:
 - `GET /api/v1/catalog/apps?q=&category=`
 - `GET /api/v1/catalog/apps/:slug`
-- `POST /api/v1/admin/auth/login` — server-side Supabase sign-in with HttpOnly session cookies.
-- `GET /api/v1/admin/session` — validates the HttpOnly access cookie and resolves active admin membership server-side.
-- `POST /api/v1/admin/auth/refresh` and `POST /api/v1/admin/auth/logout` — refresh and revoke the admin session.
-- `/admin/login` and `/admin` — request-only Admin UI; protected data operations are not enabled yet.
+- `POST /api/v1/admin/auth/login`, `GET /api/v1/admin/session`, `POST /api/v1/admin/auth/refresh`, `POST /api/v1/admin/auth/logout` — server-managed Admin authentication and session lifecycle.
+- `GET /api/v1/admin/apps` — protected catalogue listing.
+- `POST /api/v1/admin/apps` — create an app (owner/admin).
+- `PATCH /api/v1/admin/apps/:id` — update metadata/publication state (owner/admin/release_manager).
+- `/admin/login`, `/admin`, `/admin/apps` — request-only Admin UI.
 
 The Next.js route handlers act as the initial API Gateway boundary and call the server-only catalogue data adapter. The browser never connects to Supabase. The adapter uses only server environment variables and the public Supabase anon key; PostgreSQL RLS limits reads to published catalogue rows.
 
