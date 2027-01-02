@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 type Release = {
   id: string; appId: string; appName: string; appSlug: string; version: string;
-  versionCode: number; changelog: string; packageName: string; fileSizeBytes: number;
+  versionCode: string; changelog: string; packageName: string; fileSizeBytes: number;
   sha256: string; signingCertificateSha256: string; validationStatus: "verified" | "failed";
   status: "draft" | "pending_review" | "approved" | "rejected" | "published" | "archived";
   rejectionReason: string | null; uploadedBy: string; reviewedBy: string | null;
