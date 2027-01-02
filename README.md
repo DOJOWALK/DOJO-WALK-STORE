@@ -33,7 +33,11 @@ The Store browser calls same-origin server endpoints:
 - `POST /api/v1/admin/auth/login`, `GET /api/v1/admin/session`, `POST /api/v1/admin/auth/refresh`, `POST /api/v1/admin/auth/logout` — server-managed Admin authentication and session lifecycle.
 - `GET /api/v1/admin/apps` — protected catalogue listing.
 - `POST /api/v1/admin/apps` — create an app (owner/admin).
-- `PATCH /api/v1/admin/apps/:id` — update metadata/publication state (owner/admin/release_manager).\n- `PUT /api/v1/admin/apps/:id/android-identity` — register/clear expected Android package name and signing certificate SHA-256 (owner/admin only).\n- `GET /api/v1/admin/releases` — protected release listing.\n- `PATCH /api/v1/admin/releases/:id` — request a server-authorized release lifecycle transition.\n- `/admin/releases` — Admin release review and publication workspace.
+- `PATCH /api/v1/admin/apps/:id` — update metadata/publication state (owner/admin/release_manager).
+- `PUT /api/v1/admin/apps/:id/android-identity` — register/clear expected Android package name and signing certificate SHA-256 (owner/admin only).
+- `GET /api/v1/admin/releases` — protected release listing.
+- `PATCH /api/v1/admin/releases/:id` — request a server-authorized release lifecycle transition.
+- `/admin/releases` — Admin release review and publication workspace.
 - `/admin/login`, `/admin`, `/admin/apps` — request-only Admin UI.
 
 The Next.js route handlers act as the initial API Gateway boundary and call the server-only catalogue data adapter. The browser never connects to Supabase. The adapter uses only server environment variables and the public Supabase anon key; PostgreSQL RLS limits reads to published catalogue rows.
@@ -47,7 +51,9 @@ Never expose the Supabase service-role key or any signing secret to the browser.
 
 Until a Supabase project is configured and catalogue records are published by a trusted server workflow, the Store API safely returns an unavailable/empty state. This is intentional; no client-side mock catalogue or privileged fallback is used.
 
-Release transitions are backed by `admin_transition_store_release`, which re-checks active membership and role in PostgreSQL and writes the audit event transactionally. The APK upload-intent endpoint, private bucket provisioning, trusted APK manifest/signature verifier and download handoff are not implemented yet. Android package name and signing certificate fingerprint can now be registered through a protected owner/admin API; these values are the expected identity for a future verifier. The release UI does not allow arbitrary file metadata creation.\n\n## Architecture rules
+Release transitions are backed by `admin_transition_store_release`, which re-checks active membership and role in PostgreSQL and writes the audit event transactionally. The APK upload-intent endpoint, private bucket provisioning, trusted APK manifest/signature verifier and download handoff are not implemented yet. Android package name and signing certificate fingerprint can now be registered through a protected owner/admin API; these values are the expected identity for a future verifier. The release UI does not allow arbitrary file metadata creation.
+
+## Architecture rules
 
 1. Frontends send requests and render responses only.
 2. Frontends do not access the database directly.
