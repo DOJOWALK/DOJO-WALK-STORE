@@ -72,6 +72,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
     const conflict = code === "APP_SLUG_CONFLICT";
-    return NextResponse.json({ error: { code: conflict ? code : "ADMIN_CATALOG_WRITE_FAILED", message: conflict ? "An application already uses this slug." : "The application could not be created." }, requestId }, { status: conflict ? 409 : 503 });
+    const denied = code === "ADMIN_ACCESS_DENIED";
+    return NextResponse.json({ error: { code: conflict || denied ? code : "ADMIN_CATALOG_WRITE_FAILED", message: conflict ? "An application already uses this slug." : denied ? "Your admin role no longer permits this action." : "The application could not be created." }, requestId }, { status: conflict ? 409 : denied ? 403 : 503 });
   }
 }
