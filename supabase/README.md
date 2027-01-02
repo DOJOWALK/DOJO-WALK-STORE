@@ -6,6 +6,7 @@ Supabase provides managed PostgreSQL, Auth and (later) private Storage. Public a
 
 1. `202612310001_catalog_foundation.sql` creates the public catalogue.
 2. `202612310002_identity_admin_foundation.sql` creates the private admin membership registry and audit trail.
+3. `202701020001_catalog_admin_workflows.sql` adds service-role-only atomic catalogue create/update operations with database role checks and audit events.
 
 Apply migrations through the Supabase SQL migration workflow. Do not apply them from the browser.
 
