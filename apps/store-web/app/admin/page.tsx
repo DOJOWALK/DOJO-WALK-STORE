@@ -56,7 +56,7 @@ export default function AdminDashboardPage() {
       <section className="admin-welcome"><span>ADMINISTRATION</span><h1>Store workspace</h1><p>Manage the official DOJO WALK application marketplace.</p></section>
       <section className="admin-session-card"><div><small>SIGNED IN AS</small><strong>{session.user.email ?? "Authorized administrator"}</strong></div><span className="admin-role">{session.role.replace("_", " ")}</span></section>
       <section className="admin-module-grid">
-        <article><span>01</span><h2>Applications</h2><p>Catalogue management will be connected to protected server APIs.</p><small>API integration pending</small></article>
+        <article><span>01</span><h2>Applications</h2><p>Create and review catalogue entries through role-protected server APIs.</p><a className="admin-module-link" href="/admin/apps">Open applications <b>→</b></a></article>
         <article><span>02</span><h2>Releases</h2><p>Review release metadata and server-validated APK submissions.</p><small>API integration pending</small></article>
         <article><span>03</span><h2>Downloads</h2><p>Review authorized download activity and operational status.</p><small>API integration pending</small></article>
         <article><span>04</span><h2>Security</h2><p>Admin membership and audit tools will be added behind role checks.</p><small>API integration pending</small></article>
