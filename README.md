@@ -10,6 +10,7 @@ Official DOJO WALK application marketplace. This repository is a server-first mo
 - `services/identity-service` — identity, sessions, roles and permissions.
 - `services/catalog-service` — public app catalogue.
 - `services/release-service` — release lifecycle and APK validation.
+- `services/apk-verifier` — isolated Android SDK Build Tools service for APK signature, manifest and checksum verification.
 - `services/storage-service` — private file storage and signed object access.
 - `services/download-service` — download authorization and audit trail.
 - `services/analytics-service` — server-generated metrics.
@@ -51,7 +52,7 @@ Never expose the Supabase service-role key or any signing secret to the browser.
 
 Until a Supabase project is configured and catalogue records are published by a trusted server workflow, the Store API safely returns an unavailable/empty state. This is intentional; no client-side mock catalogue or privileged fallback is used.
 
-Release transitions are backed by `admin_transition_store_release`, which re-checks active membership and role in PostgreSQL and writes the audit event transactionally. The APK upload-intent endpoint, private bucket provisioning, trusted APK manifest/signature verifier and download handoff are not implemented yet. Android package name and signing certificate fingerprint can now be registered through a protected owner/admin API; these values are the expected identity for a future verifier. The release UI does not allow arbitrary file metadata creation.
+Release transitions are backed by `admin_transition_store_release`, which re-checks active membership and role in PostgreSQL and writes the audit event transactionally. The isolated APK verifier service is now implemented as a private-network service using Android SDK Build Tools (`apksigner` and `aapt`) to validate real APK bytes against the registered app identity. It is not deployed or connected to an upload/finalization API yet. The APK upload-intent endpoint, private bucket provisioning and download handoff are not implemented yet. Android package name and signing certificate fingerprint can now be registered through a protected owner/admin API; these values are the expected identity for a future verifier. Run `npm run test:apk-verifier` for the verifier's parser and identity regression tests. The release UI does not allow arbitrary file metadata creation.
 
 ## Architecture rules
 
