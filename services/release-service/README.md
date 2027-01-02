@@ -30,3 +30,8 @@ Never treat extension, MIME type, client-reported file size, client-reported has
 ## Status
 
 Database lifecycle foundation is committed. Upload intents, private bucket provisioning, APK parser/signature verification, admin release APIs/UI and download delivery are not implemented yet. Do not enable a download CTA until a published, verified release has an authorized server download handoff.
+
+
+## Android identity prerequisite
+
+Before an APK upload pipeline is enabled, an active owner/admin must register the app's expected Android package name and signing certificate SHA-256 using `PUT /api/v1/admin/apps/:id/android-identity`. Both values are stored server-side on `catalog.apps` and changes are audited. Upload clients must not be allowed to override these expected values. The trusted verifier must extract the actual APK manifest and signing certificate from uploaded bytes and compare both values to the registered identity. Apps without a configured identity must be blocked from upload/finalization. This repository currently has the identity registry/API only; no APK verifier, signed upload flow or private Storage bucket has been deployed.
