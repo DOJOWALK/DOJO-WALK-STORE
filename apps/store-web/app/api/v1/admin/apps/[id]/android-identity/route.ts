@@ -18,7 +18,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!UUID.test(id)) return NextResponse.json({ error: { code: "INVALID_APP_ID", message: "The application identifier is invalid." }, requestId }, { status: 400 });
   try {
     const data = await getAdminAndroidIdentity(id);
-    return NextResponse.json({ data, requestId }, { headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } });
+    return NextResponse.json({ data: { ...data, canEdit: hasAdminRole(identity.role, ["owner", "admin"] as const) }, requestId }, { headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } });
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
     const status = code === "APP_NOT_FOUND" ? 404 : 503;
