@@ -1,11 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRequestAdminIdentity, hasAdminRole } from "@/lib/server/admin-access";
-import { setAdminAndroidIdentity } from "@/lib/server/android-identity";
+import { getAdminAndroidIdentity, setAdminAndroidIdentity } from "@/lib/server/android-identity";
 
 export const dynamic = "force-dynamic";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PACKAGE = /^[A-Za-z][A-Za-z0-9_]*([.][A-Za-z][A-Za-z0-9_]*)+$/;
 const FINGERPRINT = /^[a-f0-9]{64}$/;
+
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const requestId = crypto.randomUUID();
+  const identity = await getRequestAdminIdentity(request);
+  if (!identity.ok) return NextResponse.json({ error: { code: identity.code, message: "Admin access is required." }, requestId }, { status: identity.status });
+  if (!hasAdminRole(identity.role, ["owner", "admin", "release_manager", "support"] as const)) {
+    return NextResponse.json({ error: { code: "ROLE_NOT_ALLOWED", message: "Your role cannot view Android identity." }, requestId }, { status: 403 });
+  }
+  const { id } = await params;
+  if (!UUID.test(id)) return NextResponse.json({ error: { code: "INVALID_APP_ID", message: "The application identifier is invalid." }, requestId }, { status: 400 });
+  try {
+    const data = await getAdminAndroidIdentity(id);
+    return NextResponse.json({ data, requestId }, { headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } });
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "";
+    const status = code === "APP_NOT_FOUND" ? 404 : 503;
+    return NextResponse.json({ error: { code: code || "ANDROID_IDENTITY_READ_FAILED", message: status === 404 ? "The application was not found." : "Android identity could not be loaded." }, requestId }, { status });
+  }
+}
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const requestId = crypto.randomUUID();
