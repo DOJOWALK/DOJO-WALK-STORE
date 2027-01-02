@@ -18,6 +18,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Test APK Verifier
+        run: npm run test:apk-verifier
       - name: Lint Store Web
         run: npm run lint:store
       - name: Build Store Web
