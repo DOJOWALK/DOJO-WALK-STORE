@@ -2,11 +2,17 @@
   "name": "dojo-walk-store-monorepo",
   "version": "1.0.0",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev:store": "npm run dev --workspace @dojo-walk/store-web",
     "build:store": "npm run build --workspace @dojo-walk/store-web",
-    "lint:store": "npm run lint --workspace @dojo-walk/store-web"
+    "lint:store": "npm run lint --workspace @dojo-walk/store-web",
+    "test:apk-verifier": "npm test --prefix services/apk-verifier"
   },
-  "engines": { "node": ">=20.0.0" }
+  "engines": {
+    "node": ">=20.0.0"
+  }
 }
