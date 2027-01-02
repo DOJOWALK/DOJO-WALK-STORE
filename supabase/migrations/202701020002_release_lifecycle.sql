@@ -9,7 +9,7 @@ create table if not exists catalog.releases (
   version text not null check (length(trim(version)) between 1 and 40),
   version_code bigint not null check (version_code > 0),
   changelog text not null default '' check (length(changelog) <= 12000),
-  package_name text not null check (package_name ~ '^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$'),
+  package_name text not null check (package_name ~ '^[A-Za-z][A-Za-z0-9_]*([.][A-Za-z][A-Za-z0-9_]*)+$'),
   storage_key text not null unique check (length(storage_key) between 8 and 512),
   file_size_bytes bigint not null check (file_size_bytes between 1 and 2147483648),
   sha256 text not null check (sha256 ~ '^[a-f0-9]{64}$'),
@@ -97,7 +97,7 @@ begin
        or coalesce(p_release->>'storageKey', '') !~ '^releases/[0-9a-f-]{36}/[A-Za-z0-9._-]+[.]apk$'
        or coalesce(p_release->>'sha256', '') !~ '^[a-f0-9]{64}$'
        or coalesce(p_release->>'signingCertificateSha256', '') !~ '^[a-f0-9]{64}$'
-       or coalesce(p_release->>'packageName', '') !~ '^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$'
+       or coalesce(p_release->>'packageName', '') !~ '^[A-Za-z][A-Za-z0-9_]*([.][A-Za-z][A-Za-z0-9_]*)+$'
        or coalesce(p_release->>'version', '') = ''
        or length(p_release->>'version') > 40
        or coalesce(p_release->>'versionCode', '') !~ '^[1-9][0-9]{0,17}$'
