@@ -16,7 +16,7 @@ The RPC independently checks current active admin membership and enforces:
 
 Every successful state transition writes an audit event in the same database transaction. No browser-supplied role, validation result, file hash or file size is authoritative.
 
-## Required release upload pipeline (not yet implemented)
+## Protected Admin release operations (implemented)\n\n- `GET /api/v1/admin/releases` lists private release metadata for active Admin roles.\n- `PATCH /api/v1/admin/releases/:id` requests submit, approve, reject, publish or archive transitions.\n- `/admin/releases` is a request-only Admin screen; it does not write to Supabase directly.\n- Every mutation requires a same-origin request, a verified session and a database-side role/state check.\n- Release list responses omit the private storage object key.\n\nThe release screen can operate on records created by a trusted verifier, but no upload/create endpoint is exposed yet.\n\n## Required release upload pipeline (not yet implemented)
 
 1. Authenticated admin requests an upload intent from the server.
 2. Server validates role, target app, allowed APK size, file name and rate limits; creates a random, immutable object key.
